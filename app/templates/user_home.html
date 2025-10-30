@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Home</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+<style>
+    /* General table styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background: #fff;
+  table-layout: fixed; /* keeps column widths consistent */
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  word-wrap: break-word;
+}
+
+/* Column width adjustments */
+th:nth-child(1), td:nth-child(1) { width: 15%; }  /* User */
+th:nth-child(2), td:nth-child(2) { width: 35%; }  /* Issue */
+th:nth-child(3), td:nth-child(3) { width: 15%; }  /* Date Submitted */
+th:nth-child(4), td:nth-child(4) { width: 35%; }  /* Solution */
+
+/* Make long issue/solution text readable but contained */
+td:nth-child(2),
+td:nth-child(4) {
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.4em;
+}
+
+/* Add visual polish */
+th {
+  background-color: #333;
+  color: #fff;
+}
+
+tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+</style>
+
+</head>
+<body>
+{% include "navbar.html" %}
+
+<div class="container">
+    <h2>Welcome, {{ session['username'] }}!</h2>
+    <p>Below are tickets submitted by other users and their solutions.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Issue</th>
+                <th>Date Submitted</th>
+                <th>Solution</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for t in tickets %}
+            <tr>
+                <td>{{ t[0] }}</td>                  {# name #}
+                <td>{{ t[1] }}</td>                  {# issue #}
+                <td>
+                   {% if t[2] %}
+                   {{ t[2] | datetimeformat }}
+                   {% else %}
+                       Unknown
+                   {% endif %}
+                </td>      
+                <td>
+                    {{ t[4] or 'No solution text yet' }}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+/* notification bell */
+const bell      = document.getElementById("notif-bell");
+const dropdown  = document.getElementById("notif-dropdown");
+
+if (bell) {
+  bell.addEventListener("click", () => {
+    dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
+  });
+
+  fetch("/notifications")
+    .then(r => r.json())
+    .then(d => {
+      dropdown.innerHTML = d.length
+        ? d.map(n => `<div>${n}</div>`).join('')
+        : '<div>No new updates</div>';
+    });
+}
+</script>
+</body>
+</html>

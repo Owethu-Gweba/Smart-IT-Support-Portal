@@ -1,0 +1,499 @@
+/* General layout */
+body {
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f4f4f4;
+    padding: 20px;
+    color: #333;
+}
+
+h1, h2 {
+    color: #333;
+}
+
+/* Table styling */
+table {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background: #fff;
+  table-layout: fixed; 
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+  vertical-align: middle;
+  word-wrap: break-word;
+}
+
+/* Set specific widths per column */
+th:nth-child(1), td:nth-child(1) { width: 10%; }  
+th:nth-child(2), td:nth-child(2) { width: 15%; }  
+th:nth-child(3), td:nth-child(3) { width: 35%; }  
+th:nth-child(4), td:nth-child(4) { width: 10%; }  
+th:nth-child(5), td:nth-child(5) { width: 40%; }  
+th:nth-child(6), td:nth-child(6) { width: 10%; }  
+th:nth-child(7), td:nth-child(7) { width: 10%; }  
+/* Adjust Actions column width */
+th:nth-child(8), td:nth-child(8) {
+  width: 15%;              /* was 10% — increase space */
+  white-space: normal;     /* allows wrapping */
+}
+
+/* Keep dropdown and buttons stacked properly */
+td form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+td form select,
+td form button {
+  width: 100%;
+  box-sizing: border-box;
+}
+th {
+    background-color: #333;
+    color: white;
+}
+
+/* Form styling */
+form input, form select, input {
+    margin: 5px;
+    padding: 8px;
+    width: 250px;
+}
+
+label {
+    display: block;
+    margin-top: 10px;
+}
+
+.warning {
+    color: red;
+    font-size: 0.9em;
+}
+
+/* Buttons */
+.btn-blue {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-blue:hover {
+    background-color: #0056b3;
+}
+
+/* Edit = Yellow */
+.action-btn.green,
+#saveEdit {
+    background-color: #13d44d;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.action-btn.green:hover,
+#saveEdit:hover {
+    background-color: #15883b;
+}
+
+/* Close = Red */
+.action-btn.red,
+.cancel-btn,
+#confirmClose {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.action-btn.red:hover,
+.cancel-btn:hover,
+#confirmClose:hover {
+    background-color: #a71d2a;
+}
+
+/* Top buttons */
+.top-buttons {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+.top-buttons a {
+    margin-right: 10px;
+    padding: 10px 15px;
+    background-color: #007BFF;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.top-buttons a:hover {
+    background-color: #0056b3;
+}
+
+/* Navbar */
+.navbar {
+    background-color: #1e1e2f;
+    padding: 12px 24px;
+    color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    font-family: Arial, sans-serif;
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: white;
+    text-decoration: none;
+}
+
+.nav-links, .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.nav-links a, .nav-actions a {
+    color: white;
+    text-decoration: none;
+    font-size: 1em;
+}
+
+.nav-links a:hover, .nav-actions a:hover {
+    color: #00bfff;
+}
+
+.nav-links a.active {
+  text-decoration: underline;
+  background-color: #007BFF; 
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: white !important;
+}
+
+
+.welcome-msg {
+    margin-right: 20px;
+    font-weight: bold;
+    color: #00bfff;
+}
+
+/* Notification */
+.notification {
+    position: relative;
+}
+
+.notif-box {
+    position: absolute;
+    top: 30px;
+    right: 0;
+    background-color: white;
+    color: black;
+    border-radius: 6px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    padding: 10px;
+    width: 220px;
+    z-index: 999;
+}
+
+.notif-item {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.notif-item:last-child {
+    border-bottom: none;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Form container */
+.form-container {
+    margin-top: 80px;
+}
+
+/* Modal styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    position: relative;
+    animation: fadeIn 0.3s ease;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+}
+
+.modal-content h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+    text-align: center;
+}
+
+.modal-content input {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.modal-content button {
+    width: 100%;
+    padding: 10px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.modal-content button:hover {
+    background-color: #0056b3;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #888;
+}
+
+.close:hover {
+    color: #000;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Spinner overlay */
+.spinner {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.4);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* Spinner animation */
+.loader {
+    border: 8px solid #f3f3f3;
+    border-top: 8px solid #007bff;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Toast */
+.toast {
+    visibility: hidden;
+    min-width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 16px;
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 9999;
+    font-size: 16px;
+    opacity: 0;
+    transition: opacity 0.5s, visibility 0.5s;
+}
+
+.toast.show {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+.notification {
+  position: relative;
+}
+
+.notif-box {
+  position: absolute;
+  top: 30px;
+  right: 0;
+  background-color: white;
+  color: black;
+  border-radius: 6px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  padding: 10px;
+  width: 220px;
+  z-index: 999;
+  display: none;
+}
+
+
+/* Centered form container for login/register */
+.form-container {
+    max-width: 400px;
+    margin: 60px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+.form-container h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* Make inputs and labels consistent */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+form label {
+    text-align: left;
+    font-weight: 500;
+    margin-bottom: 3px;
+}
+
+form input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+}
+
+form button {
+    margin-top: 10px;
+}
+
+/* Small link text */
+.small-text {
+    margin-top: 15px;
+    font-size: 0.9em;
+}
+
+.small-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #007BFF;
+    text-decoration: none;
+    font-size: 0.9em;
+}
+
+.small-link:hover {
+    text-decoration: underline;
+}
+
+
+/* --- Submit Ticket Form Styling --- */
+.form-container {
+    max-width: 450px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.form-container h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+#ticketForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; /* controls vertical spacing */
+}
+
+#ticketForm label {
+    font-weight: 500;
+    color: #333;
+}
+
+#ticketForm input,
+#ticketForm textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1em;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#ticketForm textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+#ticketForm button {
+    margin-top: 10px;
+    align-self: center;
+    width: 100%;
+}

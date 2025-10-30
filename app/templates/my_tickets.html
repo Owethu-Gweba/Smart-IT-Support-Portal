@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  {% include "navbar.html" %}
+  <div class="container">
+    <h2>My Tickets</h2>
+    {% if tickets %}
+    <table>
+      <thead>
+        <tr>
+          <th>Issue</th>
+          <th>Status</th>
+          <th>Solution</th>
+          <th>Submitted</th>
+          <th>Last Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+     <tbody>
+  {% for ticket in tickets %}
+<tr data-ticket-id="{{ ticket[0] }}">
+  <td class="issue-text">{{ ticket[1] }}</td> <!-- issue should be index 1 -->
+  <td class="status">{{ ticket[2] }}</td> <!-- status -->
+  <td>{{ ticket[3] if ticket[3] else 'Pending' }}</td> <!-- solution -->
+  <td>{{ ticket[4] | datetimeformat if ticket[4] else 'N/A' }}</td> <!-- submitted -->
+  <td>{{ ticket[5] | datetimeformat if ticket[5] else 'N/A' }}</td> <!-- last_updated -->
+  <td>
+    <div style="display: flex; gap: 8px;">
+      <button class="edit-btn action-btn green">Edit</button>
+      {% if ticket[2] != "Closed" %}
+      <button class="close-btn action-btn red">Close</button>
+      {% endif %}
+    </div>
+  </td>
+</tr>
+  {% endfor %}
+</tbody>
+</table>
+    {% else %}
+    <p style="margin-top: 20px; font-style: italic;">You haven't submitted any tickets yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h3>Edit Ticket Issue</h3>
+      <textarea id="editIssueText" rows="4" style="width: 100%;"></textarea>
+      <div class="modal-buttons">
+        <button id="saveEdit">Save</button>
+        <button type="button" onclick="closeModal('editModal')" class="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Close Modal -->
+  <div id="closeModal" class="modal">
+    <div class="modal-content">
+      <h3>Are you sure you want to close this ticket?</h3>
+      <div class="modal-buttons">
+        <button id="confirmClose">Yes, Close</button>
+        <button type="button" onclick="closeModal('closeModal')" class="cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentTicketId = null;
+
+    function openModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Handle Edit button click
+      document.querySelectorAll(".edit-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const row = e.target.closest("tr");
+          currentTicketId = row.dataset.ticketId;
+          const currentIssue = row.querySelector(".issue-text").textContent.trim();
+          document.getElementById("editIssueText").value = currentIssue;
+          openModal("editModal");
+        });
+      });
+
+      // Save edit
+      document.getElementById("saveEdit").addEventListener("click", async () => {
+        const newText = document.getElementById("editIssueText").value.trim();
+        if (!newText) return alert("Issue cannot be empty.");
+        
+        const res = await fetch(`/edit_ticket/${currentTicketId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ issue: newText })
+        });
+
+        if (!res.ok) {
+          alert("Server error.");
+          return;
+        }
+
+        const data = await res.json();
+        if (data.success) {
+          const row = document.querySelector(`tr[data-ticket-id="${currentTicketId}"]`);
+          row.querySelector(".issue-text").textContent = newText;
+          closeModal("editModal");
+          alert("Ticket updated.");
+        } else {
+          alert(data.error || "Update failed.");
+        }
+      });
+
+      // Handle Close button click
+      document.querySelectorAll(".close-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          const row = e.target.closest("tr");
+          currentTicketId = row.dataset.ticketId;
+          openModal("closeModal");
+        });
+      });
+
+      // Confirm Close
+      document.getElementById("confirmClose").addEventListener("click", async () => {
+        const res = await fetch(`/close_ticket/${currentTicketId}`, { method: "POST" });
+        if (!res.ok) return alert("Server error.");
+        
+        const data = await res.json();
+        if (data.success) {
+          const row = document.querySelector(`tr[data-ticket-id="${currentTicketId}"]`);
+          row.querySelector(".status").textContent = "Closed";
+          row.querySelector(".close-btn")?.remove();
+          closeModal("closeModal");
+          alert("Ticket closed.");
+        } else {
+          alert(data.error || "Failed to close ticket.");
+        }
+      });
+
+      // Close modals if user clicks outside
+      window.addEventListener("click", function (event) {
+        document.querySelectorAll(".modal").forEach(modal => {
+          if (event.target == modal) modal.style.display = "none";
+        });
+      });
+    });
+  </script>
+</body>
+</html>

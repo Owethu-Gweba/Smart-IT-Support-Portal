@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart IT Support Portal</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    {% include "navbar.html" %}
+
+    <h1>Welcome to the Smart IT Support Portal</h1>
+    <p>
+        Submit your technical issues to our IT team. You must be logged in to submit a ticket.
+    </p>
+
+<div class="form-container">
+    <h2>Submit a Ticket</h2>
+    <form id="ticketForm">
+        <label for="name">Name:</label>
+        <input type="text" name="name" id="name" placeholder="Your Name" required>
+
+        <label for="email">Email:</label>
+        <input type="email" name="email" id="email" placeholder="Email" required>
+
+        <label for="issue">Issue Description:</label>
+        <textarea name="issue" id="issue" placeholder="Describe your issue..." required></textarea>
+
+        <button type="button" id="submitBtn" class="btn-blue">Submit Ticket</button>
+    </form>
+</div>
+
+
+<!-- ====== Login Modal ====== -->
+<div id="loginModal" class="modal">
+  <div class="modal-content">
+    <span class="close" id="closeModalBtn">&times;</span>
+    <h3>Login to Continue</h3>
+    <form id="loginForm">
+      <label for="loginUsername">Username:</label>
+      <input type="text" id="loginUsername" required>
+
+      <label for="loginPassword">Password:</label>
+      <input type="password" id="loginPassword" required>
+
+      <button type="submit">Login</button>
+      <p id="loginError" style="color:red;"></p>
+      <a href="/forgot-password">Forgot Password?</a>
+    </form>
+  </div>
+</div>
+
+<div id="spinner" class="spinner" style="display:none;">
+    <div class="loader"></div>
+</div>
+<div id="toast" class="toast">Message</div>
+
+<!--  JS -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const submitBtn   = document.getElementById("submitBtn");
+  const loginModal  = document.getElementById("loginModal");
+  const loginForm   = document.getElementById("loginForm");
+  const loginError  = document.getElementById("loginError");
+  const spinner     = document.getElementById("spinner");
+  const toast       = document.getElementById("toast");
+
+  // Spinner and toast
+  const showSpinner = () => spinner.style.display = "flex";
+  const hideSpinner = () => spinner.style.display = "none";
+  const showToast = (msg) => {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3000);
+  };
+
+  // Modal controls
+  const openLoginModal  = () => loginModal.style.display = "flex";
+  const closeLoginModal = () => loginModal.style.display = "none";
+
+  // X button to close modal
+  const closeBtn = document.getElementById("closeModalBtn");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closeLoginModal);
+  }
+
+  // Clicking outside modal closes it
+  window.addEventListener('click', (e) => {
+    if (e.target === loginModal) closeLoginModal();
+  });
+
+  // Main submit button logic
+  submitBtn.addEventListener("click", async () => {
+    const name  = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const issue = document.getElementById("issue").value.trim();
+
+    if (!name || !email || !issue) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    try {
+      const loginCheck = await fetch("/check-login", { credentials: "include" });
+      const { logged_in } = await loginCheck.json();
+      if (logged_in) {
+        await submitTicket(name, email, issue);
+      } else {
+        openLoginModal();
+      }
+    } catch (err) {
+      console.error("Login check failed:", err);
+      openLoginModal();
+    }
+  });
+
+  // Login form handler
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginError.textContent = "";
+
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+
+    if (!username || !password) {
+      loginError.textContent = "Username and password are required";
+      return;
+    }
+
+    showSpinner();
+    try {
+      const res = await fetch("/login-ajax", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username, password })
+      });
+
+      const data = await res.json();
+      hideSpinner();
+
+      if (data.success) {
+        showToast("Logged in!");
+        closeLoginModal();
+
+        // Re-read ticket inputs
+        const name  = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const issue = document.getElementById("issue").value.trim();
+
+        // Proceed with ticket submission
+        await submitTicket(name, email, issue);
+      } else {
+        loginError.textContent = "Invalid username or password";
+      }
+    } catch (err) {
+      hideSpinner();
+      loginError.textContent = "Login error occurred";
+      console.error(err);
+    }
+  });
+
+  // Ticket submission function
+  async function submitTicket(name, email, issue) {
+    showSpinner();
+    try {
+      const res = await fetch("/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ name, email, issue })
+      });
+
+      hideSpinner();
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || "Ticket submission failed");
+        return;
+      }
+
+      showToast("Ticket submitted!");
+      // Full page reload with redirect
+      setTimeout(() => {
+        window.location.href = "/my_tickets";
+      }, 800);
+
+    } catch (err) {
+      hideSpinner();
+      alert("Error submitting ticket.");
+      console.error(err);
+    }
+  }
+});
+</script>
+</body>
+</html>

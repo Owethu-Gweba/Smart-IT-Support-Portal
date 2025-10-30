@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+
+</head>
+<body>
+  {% include "navbar.html" %}
+
+  <h1>Admin Dashboard</h1>
+  <a href="/register_admin" class="btn-blue">Register New Admin/User</a>
+
+  <!-- Filter/Search Bar -->
+  <form method="post">
+    <label>Filter by Status:</label>
+    <select name="status">
+      <option {% if not request.form.status or request.form.status == "All" %}selected{% endif %}>All</option>
+      <option {% if request.form.status == "Open" %}selected{% endif %}>Open</option>
+      <option {% if request.form.status == "In Progress" %}selected{% endif %}>In Progress</option>
+      <option {% if request.form.status == "Resolved" %}selected{% endif %}>Resolved</option>
+    </select>
+    <input type="text" name="search" placeholder="Search by name or issue" value="{{ request.form.search or '' }}">
+    <button type="submit">Apply</button>
+  </form>
+
+  <!-- Tickets Table -->
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Issue</th>
+        <th>Status</th>
+        <th>Solution</th>
+        <th>Submitted</th>
+        <th>Last Updated</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr>
+        <td>{{ ticket[1] }}</td>
+        <td>{{ ticket[2] }}</td>
+        <td>{{ ticket[3] }}</td>
+        <td>{{ ticket[4] }}</td>
+        <td>{{ ticket[5] or 'Pending' }}</td>
+        <td>{{ ticket[6] | datetimeformat if ticket[6] else 'N/A' }}</td>
+        <td>{{ ticket[7] | datetimeformat if ticket[7] else 'N/A' }}</td>
+        <td>
+          <form action="/update_status/{{ ticket[0] }}" method="post">
+            <select name="new_status">
+              <option {% if ticket[4] == 'Open' %}selected{% endif %}>Open</option>
+              <option {% if ticket[4] == 'In Progress' %}selected{% endif %}>In Progress</option>
+              <option {% if ticket[4] == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+            <input type="hidden" name="solution" id="solution-{{ ticket[0] }}" value="{{ ticket[5] if ticket[5] else '' }}">
+            <button type="button" class="action-btn green" onclick="openSolutionModal({{ ticket[0] }})">Edit Solution</button>
+            <button type="submit" class="action-btn green">Update</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Solution Modal -->
+ <div id="solutionModal" class="modal">
+  <div class="modal-content">
+    <h3>Edit Solution</h3>
+    <textarea id="modalSolution" rows="10" style="width: 100%; min-height: 200px; font-size: 16px; padding: 10px;"></textarea>
+    <div class="modal-buttons">
+      <button type="button" onclick="closeSolutionModal()" class="cancel-btn">Cancel</button>
+      <button id="saveEdit" onclick="saveSolution()">Save</button>
+    </div>
+  </div>
+</div>
+
+  <script>
+    let currentTicketId = null;
+
+    function openSolutionModal(ticketId) {
+      currentTicketId = ticketId;
+      const currentSolution = document.getElementById(`solution-${ticketId}`).value;
+      document.getElementById('modalSolution').value = currentSolution;
+      document.getElementById('solutionModal').style.display = 'flex';
+    }
+
+    function closeSolutionModal() {
+      document.getElementById('solutionModal').style.display = 'none';
+    }
+
+    function saveSolution() {
+      const newSolution = document.getElementById('modalSolution').value;
+      document.getElementById(`solution-${currentTicketId}`).value = newSolution;
+      closeSolutionModal();
+    }
+
+    // Close modal if clicked outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('solutionModal');
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    }
+  </script>
+</body>
+</html>

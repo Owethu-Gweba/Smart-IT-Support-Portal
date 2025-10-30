@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register Admin/User</title>
+</head>
+<body>
+    <h1>Admin: Register New User</h1>
+    <form method="post" action="/register_admin">
+        <label for="username">Username:</label><br>
+        <input type="text" name="username" id="username" required><br><br>
+        <label for="email">Email:</label><br>
+        <input type="email" name="email" id="email" required><br><br>
+        <label for="password">Password:</label><br>
+        <input type="password" name="password" id="password" required><br><br>
+         
+        <label for="role">Role:</label>
+        <select name="role" id="role">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select><br><br>
+        <button type="submit" class="btn-blue">Create User</button>
+    </form>
+</body>
+</html>

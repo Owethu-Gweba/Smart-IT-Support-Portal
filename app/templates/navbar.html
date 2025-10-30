@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet"
+        href="{{ url_for('static',
+                         filename='fontawesome-free-6.7.2-web/css/all.min.css') }}">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-container">
+    <!-- ───── Left: Brand ───── -->
+    <a href="/" class="brand">Smart IT Portal</a>
+
+    <!-- ───── Center: Welcome or nav links ───── -->
+    <div class="nav-links">
+      {% if session.get('username') %}
+        <span class="welcome-msg">
+          Welcome&nbsp;{{ session['username'] }}
+        </span>
+      {% else %}
+        <!-- show nothing here when not logged in -->
+      {% endif %}
+
+      {% if session.get('username') and session.get('role') == 'user' %}
+        <a href="/user"
+           class="{% if request.path == '/user' %}active{% endif %}">
+          <i class="fas fa-home"></i> Home </a>
+
+        <a href="/my_tickets"
+           class="{% if request.path == '/my_tickets' %}active{% endif %}">
+          <i class="fas fa-ticket-alt"></i> My Tickets </a>
+      {% elif session.get('role') == 'admin' %}
+        <a href="/admin"
+           class="{% if request.path == '/admin' %}active{% endif %}">
+          <i class="fas fa-tools"></i> Admin Panel
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- ───── Right: Actions (login/register OR bell/logout) ───── -->
+    <div class="nav-actions">
+      {% if session.get('username') %}
+        <!-- Bell -->
+        <div class="notification">
+             <span id="notif-bell" style="cursor: pointer;"  class="fas fa-bell"></span>
+             <div id="notif-dropdown" class="notif-box" style="display: none;">
+                <!-- Notifications will be inserted here -->
+             </div>    
+        </div>
+        <!-- Logout -->
+        <a href="/logout">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+      {% else %}
+        <!-- Public links -->
+        <a href="/login">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+        <a href="/register">
+          <i class="fas fa-user-plus"></i> Register
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<script>
+const bell = document.getElementById("notif-bell");
+const dropdown = document.getElementById("notif-dropdown");
+
+if (bell && dropdown) {
+  bell.addEventListener("click", () => {
+    dropdown.style.display = dropdown.style.display === "none" ? "block" : "none";
+
+    // Only fetch notifications when dropdown is shown
+    if (dropdown.style.display === "block") {
+      fetch("/notifications")
+        .then(r => r.json())
+        .then(data => {
+          dropdown.innerHTML = data.length
+            ? data.map(item => `<div class="notif-item">${item}</div>`).join("")
+            : "<div class='notif-item'>No new notifications</div>";
+        })
+        .catch(err => {
+          console.error("Error loading notifications:", err);
+          dropdown.innerHTML = "<div class='notif-item'>Error loading notifications</div>";
+        });
+    }
+  });
+}
+</script>
+</body>
+</html>

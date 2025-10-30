@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "navbar.html" %}
+
+    <div class="form-container">
+        <h2>Login</h2>
+        <form method="post" action="/login">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Enter username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter password" required>
+
+            <button type="submit" class="btn-blue">Login</button>
+            <a href="/forgot-password" class="small-link">Forgot Password?</a>
+        </form>
+
+        <p class="small-text">Don’t have an account? <a href="/register">Register</a></p>
+    </div>
+</body>
+</html>
